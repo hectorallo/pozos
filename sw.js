@@ -1,5 +1,5 @@
 // Guarda la app para que abra sin señal. Solo toca sus propias copias ("pozos-").
-const COPIA = 'pozos-1';
+const COPIA = 'pozos-2';
 const LEAFLET = 'https://unpkg.com/leaflet@1.9.4/dist/';
 const ARCHIVOS = ['./', 'app.js', 'manifest.webmanifest', 'icono.svg', LEAFLET + 'leaflet.js', LEAFLET + 'leaflet.css'];
 self.addEventListener('install', e => e.waitUntil(caches.open(COPIA).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())));

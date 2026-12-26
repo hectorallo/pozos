@@ -6,7 +6,8 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono.svg">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1d20);--ink:light-dark(#17191c,#f2f2ef);--sua:light-dark(#5a5f66,#b0b5bb);--lin:light-dark(#d9dbde,#3b3f45);--sup:light-dark(#f1f2f3,#282b2f);--ama:#ffcc00;--asf:#24272b;--rojo:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1c6b3a,#7fd6a0)}
+:root{color-scheme:light dark;--bg:#fff;--ink:#17191c;--sua:#5a5f66;--lin:#d9dbde;--sup:#f1f2f3;--rojo:#b3261e;--ok:#1c6b3a;--ama:#ffcc00;--asf:#24272b}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1d20;--ink:#f2f2ef;--sua:#b0b5bb;--lin:#3b3f45;--sup:#282b2f;--rojo:#ff8a80;--ok:#7fd6a0}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -45,7 +46,14 @@ nav [aria-current=page]{color:var(--ama);border-top-color:var(--ama)}
 .bot input{position:absolute;opacity:0;width:1px;height:1px}
 dialog{border:1px solid var(--lin);border-radius:12px;background:var(--bg);color:var(--ink);max-width:340px;padding:20px}dialog::backdrop{background:#0009}
 #informe{display:none}
-@media(orientation:landscape) and (max-height:520px){#cartel{width:38vh}#marcar{padding-block:8px}}
+@media(orientation:landscape){
+body{flex-direction:row}
+nav{grid-template-columns:1fr;grid-template-rows:repeat(4,1fr);width:clamp(96px,13vw,150px);padding:0;border-left:1px solid #3a3e44}
+nav button{border-top:0;border-right:5px solid transparent;font-size:18px}nav [aria-current=page]{border-right-color:var(--ama)}
+#marcar{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:12px 20px;padding:18px}
+#boton{grid-row:1/4;height:100%}#cartel{width:min(58vh,34vw)}
+#gps{font-size:22px}#gps small{font-size:17px}#aviso{font-size:24px;align-self:center}#deshacer{min-height:84px;align-self:end}
+}
 @media print{@page{margin:15mm}html,body{height:auto;display:block;background:#fff;color:#000}main,nav,dialog{display:none!important}#informe{display:block;font-size:11pt}#informe article{break-inside:avoid;border-top:1px solid #888;padding:8pt 0;display:flex;gap:12pt}#informe article>div{flex:1}#informe img{width:55mm;max-height:55mm;object-fit:contain}#informe p{margin:2pt 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -77,7 +85,7 @@ dialog{border:1px solid var(--lin);border-radius:12px;background:var(--bg);color
   <h2>Informe</h2><div class="fila"><button id="pdf" class="pri">Informe en PDF</button><button id="csv">Planilla</button></div>
   <h2>Ajuste de la marca</h2><p class="sua">Al tocar el botón ya pasaste el pozo. La app busca dónde estabas unos segundos antes.</p>
   <label for="seg">Segundos que tardo en tocar: <span id="segV"></span></label><input type="range" id="seg" min="0" max="4" step="0.5">
-  <h2>Copia de seguridad</h2><p class="sua">Los pozos se guardan solo en este celular. Si borrás los datos del navegador, se pierden.</p>
+  <h2>Copia de seguridad</h2><p class="sua">Los pozos se guardan solo en este aparato. Si borrás los datos del navegador, se pierden. Para pasarlos del estéreo al celular, guardá la copia en uno y recuperala en el otro: los pozos repetidos se juntan.</p>
   <div class="fila"><button id="copia">Guardar copia</button><label class="bot" style="margin:0">Recuperar copia<input type="file" id="recup" accept=".json,application/json"></label></div>
   <p id="msj" role="status"></p>
 </section>

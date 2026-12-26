@@ -1,5 +1,5 @@
 'use strict';
-/* Pozos - Héctor O. Allo. Los datos quedan en el celular (IndexedDB). */
+/* Pozos - Héctor O. Allo. Los datos quedan en el aparato (IndexedDB). */
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const RADIO = 20;          // metros: dos marcas más cerca que esto son el mismo pozo
@@ -122,7 +122,7 @@ async function registrar(q) {
   try { await guardar(p); }
   catch {
     if (antes) Object.assign(p, antes); else pozos = pozos.filter(o => o !== p);
-    avisar('No se pudo guardar: revisá el espacio del celular'); pip(220, 180); return;
+    avisar('No se pudo guardar: revisá el espacio libre'); pip(220, 180); return;
   }
   ultimo = { id: p.id, antes }; $('deshacer').disabled = false;
   avisar(txt); pip(880, 1175); navigator.vibrate?.(120);
@@ -294,14 +294,26 @@ $('recup').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
     const d = JSON.parse(await f.text()); if (d.app !== 'pozos' || !Array.isArray(d.pozos)) throw 0;
-    const nuevos = [];
+    const nuevos = [], juntar = [];
     for (const p of d.pozos) {
       if (typeof p.id !== 'string' || !Number.isFinite(p.lat) || !Number.isFinite(p.lon) || !Number.isFinite(p.creado) || !Array.isArray(p.vistas) || !p.vistas.length || !p.vistas.every(Number.isFinite)) throw 0;
-      if (pozos.some(o => o.id === p.id)) continue;
-      nuevos.push({ ...p, tam: String(p.tam || ''), nota: String(p.nota || ''), calle: String(p.calle || ''), tapadoEl: Number.isFinite(p.tapadoEl) ? p.tapadoEl : null, foto: String(p.foto || '').startsWith('data:image/') ? await (await fetch(p.foto)).blob() : null });
+      const o = pozos.find(o => o.id === p.id) || pozos.filter(o => metros(o, p) <= RADIO).sort((a, b) => metros(a, p) - metros(b, p))[0];
+      const x = { ...p, tam: String(p.tam || ''), nota: String(p.nota || ''), calle: String(p.calle || ''), tapadoEl: Number.isFinite(p.tapadoEl) ? p.tapadoEl : null, foto: String(p.foto || '').startsWith('data:image/') ? await (await fetch(p.foto)).blob() : null };
+      o ? juntar.push([o, x]) : nuevos.push(x);
     }
     for (const p of nuevos) { await guardar(p); pozos.push(p); }
-    msj(`Recuperé ${plural(nuevos.length, 'pozo', 'pozos')}. Los que ya tenías quedaron igual.`); verDatos();
+    for (const [o, x] of juntar) {  // el mismo pozo marcado en los dos aparatos
+      const ult = Math.max(...o.vistas);
+      o.vistas = [...new Set([...o.vistas, ...x.vistas])].sort((a, b) => a - b);
+      o.creado = Math.min(o.creado, x.creado);
+      if (!o.calle && x.calle) { o.calle = x.calle; o.via = x.via; o.barrio = x.barrio; }
+      o.tam ||= x.tam; o.nota ||= x.nota; o.foto ||= x.foto;
+      if (!o.tapadoEl && x.tapadoEl > ult) o.tapadoEl = x.tapadoEl;
+      else if (o.tapadoEl && !x.tapadoEl && Math.max(...x.vistas) > o.tapadoEl) o.tapadoEl = null;
+      await guardar(o);
+    }
+    ultimo = null; $('deshacer').disabled = true;
+    msj(`Listo: ${plural(nuevos.length, 'pozo nuevo', 'pozos nuevos')} y ${juntar.length} que ya estaban.`); verDatos(); buscarCalles();
   } catch { msj('Ese archivo no es una copia de Pozos.'); }
 };
 
